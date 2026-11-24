@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTA1NjY3MDkzODYxOTI5NDI1NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzFhOGY2Mzg3YThjODFiMzRfaW5kZXguaHRtbC0yNzcifSwiZXhwIjoxNzk1NTU5ODA0LCJpYXQiOjE3OTU1NTYyMDQsImFsZyI6IlJTMjU2In0.M17TY2q_hdOGjAySKvF_AHGm5EQahppe3WW7P2jLLBAcsobQ6f0TkkG3ZVqhQ-UGDPYtp3bD1w565uDbKBYwcEJz9zVRqkHXivn4_XVc8VRUESNTMDDPTFPApuNKNuE6KY82_mppBRDz7a_ohRoSBz8U_g3ngtZobM00ULRcoqmQQeCJDfu-7Xe_S9rUYsDULNOm4vN3zXG2H1XNhnyTgAH8qmgoAUZ6bMph813yrQpYzzF1C-OI8MQeJPWE_pT_oCaXWizz_OS_88QFBvcUo8Qqx0ktJJm6H_akcrR8w9jwV-p7JEVt1WWvKu3lVZH06KezwarTdIsXeY1q7ss3KA","c_1a8f6387a8c81b34_index.html-277")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Маркер для автоматического распознавания страницы необязательным мини-скриптом на любом домене -->
+  <meta name="ym-zen-visualizer" content="1">
+  <title>ВОЛНА // ДЗЕН — Живой визуализатор для Яндекс Музыки</title>
+
+  <!-- Шрифты Inter и JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06070a',
+            ymgold: '#FFCC00',
+            ymcrimson: '#FF4D6D',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #06070a;
+      --glass-bg: rgba(14, 16, 22, 0.58);
+      --glass-bg-strong: rgba(12, 14, 20, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-border-hover: rgba(255, 255, 255, 0.16);
+      --ym-gold: #FFCC00;
+      --ym-crimson: #FF4D6D;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    /* Полноэкранный холст визуализатора */
+    #zen-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      background-color: var(--bg-obsidian);
+    }
+
+    /* Матовое стекло (Frosted Glass) */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-modal {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Плавное автоскрытие интерфейса в Дзен-режиме */
+    .zen-top-bar {
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .zen-bottom-bar {
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .zen-center-card {
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.zen-idle .zen-top-bar {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+    body.zen-idle .zen-bottom-bar {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+    body.zen-idle .zen-center-card {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+    body.zen-idle {
+      cursor: none;
+    }
+
+    /* Плавающий минималистичный бейдж трека в режиме скрытого UI */
+    .zen-floating-meta {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+    }
+    body.zen-idle .zen-floating-meta.has-active-meta {
+      opacity: 0.62;
+      transform: translateY(0);
+    }
+
+    /* Стилизованный ползунок чувствительности баса */
+    input[type="range"].zen-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].zen-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.65);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].zen-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      background: var(--ym-gold);
+    }
+    input[type="range"].zen-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.65);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    /* Анимация лайка (Сердце) */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.34); }
+      70% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .like-pop {
+      animation: heartPop 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    /* Мини-эквалайзер на месте обложки */
+    @keyframes eqPulse1 { 0%, 100% { height: 25%; } 50% { height: 92%; } }
+    @keyframes eqPulse2 { 0%, 100% { height: 75%; } 50% { height: 22%; } }
+    @keyframes eqPulse3 { 0%, 100% { height: 40%; } 50% { height: 100%; } }
+    @keyframes eqPulse4 { 0%, 100% { height: 85%; } 50% { height: 30%; } }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 99px;
+      background: var(--ym-gold);
+      height: 22%;
+      transition: height 0.2s ease;
+    }
+    .eq-playing .eq-bar:nth-child(1) { animation: eqPulse1 0.85s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqPulse2 0.72s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqPulse3 0.95s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(4) { animation: eqPulse4 0.68s ease-in-out infinite; }
+
+    /* Тонкий скроллбар для кода скрипта */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Разрешаем выделение текста в модальном окне и инпуте */
+    .selectable-text {
+      user-select: text;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, -apple-system, BlinkMacSystemFont, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-7{bottom:1.75rem}.left-3{left:0.75rem}.left-8{left:2rem}.right-3\.5{right:0.875rem}.right-4{right:1rem}.top-20{top:5rem}.top-3\.5{top:0.875rem}.z-10{z-index:10}.z-20{z-index:20}.z-50{z-index:50}.mx-1{margin-left:0.25rem;margin-right:0.25rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-0\.5{margin-left:0.125rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[18px\]{height:18px}.h-\[19px\]{height:19px}.h-full{height:100%}.max-h-64{max-height:16rem}.max-h-\[90vh\]{max-height:90vh}.w-1\.5{width:0.375rem}.w-11{width:2.75rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[18px\]{width:18px}.w-\[19px\]{width:19px}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0px}.max-w-3xl{max-width:48rem}.max-w-\[1600px\]{max-width:1600px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-\[3px\]{gap:3px}.gap-x-4{column-gap:1rem}.gap-y-1\.5{row-gap:0.375rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-transparent{border-color:transparent}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-ymgold{--tw-border-opacity:1;border-color:rgb(255 204 0 / var(--tw-border-opacity, 1))}.border-ymgold\/25{border-color:rgb(255 204 0 / 0.25)}.border-ymgold\/30{border-color:rgb(255 204 0 / 0.3)}.bg-\[\#040508\]{--tw-bg-opacity:1;background-color:rgb(4 5 8 / var(--tw-bg-opacity, 1))}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-400\/80{background-color:rgb(52 211 153 / 0.8)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/30{background-color:rgb(255 255 255 / 0.3)}.bg-white\/\[0\.02\]{background-color:rgb(255 255 255 / 0.02)}.bg-white\/\[0\.03\]{background-color:rgb(255 255 255 / 0.03)}.bg-white\/\[0\.04\]{background-color:rgb(255 255 255 / 0.04)}.bg-white\/\[0\.05\]{background-color:rgb(255 255 255 / 0.05)}.bg-white\/\[0\.06\]{background-color:rgb(255 255 255 / 0.06)}.bg-white\/\[0\.07\]{background-color:rgb(255 255 255 / 0.07)}.bg-ymgold{--tw-bg-opacity:1;background-color:rgb(255 204 0 / var(--tw-bg-opacity, 1))}.bg-ymgold\/10{background-color:rgb(255 204 0 / 0.1)}.bg-ymgold\/15{background-color:rgb(255 204 0 / 0.15)}.object-cover{object-fit:cover}.p-0\.5{padding:0.125rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:0.75rem}.pl-8{padding-left:2rem}.pr-3{padding-right:0.75rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-light{font-weight:300}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-black\/70{color:rgb(0 0 0 / 0.7)}.text-emerald-300\/90{color:rgb(110 231 183 / 0.9)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-obsidian{--tw-text-opacity:1;color:rgb(6 7 10 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/35{color:rgb(255 255 255 / 0.35)}.text-white\/40{color:rgb(255 255 255 / 0.4)}.text-white\/45{color:rgb(255 255 255 / 0.45)}.text-white\/50{color:rgb(255 255 255 / 0.5)}.text-white\/55{color:rgb(255 255 255 / 0.55)}.text-white\/60{color:rgb(255 255 255 / 0.6)}.text-white\/65{color:rgb(255 255 255 / 0.65)}.text-white\/70{color:rgb(255 255 255 / 0.7)}.text-white\/75{color:rgb(255 255 255 / 0.75)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/85{color:rgb(255 255 255 / 0.85)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-ymgold{--tw-text-opacity:1;color:rgb(255 204 0 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-white\/40::placeholder{color:rgb(255 255 255 / 0.4)}.shadow-\[0_0_8px_\#FFCC00\]{--tw-shadow:0 0 8px #FFCC00;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_6px_24px_rgba\(255\2c 255\2c 255\2c 0\.16\)\]{--tw-shadow:0 6px 24px rgba(255,255,255,0.16);--tw-shadow-colored:0 6px 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_8px_28px_rgba\(255\2c 204\2c 0\2c 0\.22\)\]{--tw-shadow:0 8px 28px rgba(255,204,0,0.22);--tw-shadow-colored:0 8px 28px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-ymgold *::selection{--tw-bg-opacity:1;background-color:rgb(255 204 0 / var(--tw-bg-opacity, 1))}.selection\:text-black *::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.selection\:bg-ymgold::selection{--tw-bg-opacity:1;background-color:rgb(255 204 0 / var(--tw-bg-opacity, 1))}.selection\:text-black::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.hover\:bg-\[\#ffd633\]:hover{--tw-bg-opacity:1;background-color:rgb(255 214 51 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/\[0\.08\]:hover{background-color:rgb(255 255 255 / 0.08)}.hover\:bg-white\/\[0\.09\]:hover{background-color:rgb(255 255 255 / 0.09)}.hover\:bg-white\/\[0\.12\]:hover{background-color:rgb(255 255 255 / 0.12)}.hover\:bg-ymgold:hover{--tw-bg-opacity:1;background-color:rgb(255 204 0 / var(--tw-bg-opacity, 1))}.hover\:bg-ymgold\/25:hover{background-color:rgb(255 204 0 / 0.25)}.hover\:text-black:hover{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-ymcrimson:hover{--tw-text-opacity:1;color:rgb(255 77 109 / var(--tw-text-opacity, 1))}.hover\:text-ymgold:hover{--tw-text-opacity:1;color:rgb(255 204 0 / var(--tw-text-opacity, 1))}.focus\:w-56:focus{width:14rem}.focus\:border-ymgold\/50:focus{border-color:rgb(255 204 0 / 0.5)}.focus\:bg-white\/\[0\.1\]:focus{background-color:rgb(255 255 255 / 0.1)}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:translate-x-0\.5{--tw-translate-x:0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-125{--tw-scale-x:1.25;--tw-scale-y:1.25;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:right-6{right:1.5rem}.sm\:inline-flex{display:inline-flex}.sm\:h-10{height:2.5rem}.sm\:h-12{height:3rem}.sm\:w-10{width:2.5rem}.sm\:w-12{width:3rem}.sm\:w-48{width:12rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-1\.5{gap:0.375rem}.sm\:gap-2{gap:0.5rem}.sm\:gap-3{gap:0.75rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem}.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.sm\:py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.sm\:py-5{padding-top:1.25rem;padding-bottom:1.25rem}.sm\:text-\[15px\]{font-size:15px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}.sm\:focus\:w-64:focus{width:16rem}}@media (min-width: 768px){.md\:block{display:block}.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:inline-flex{display:inline-flex}.lg\:w-\[32\%\]{width:32%}.lg\:w-\[38\%\]{width:38%}.lg\:flex-row{flex-direction:row}.lg\:justify-end{justify-content:flex-end}}@media (min-width: 1280px){.xl\:flex{display:flex}}</style></head>
+<body class="relative w-full h-full antialiased selection:bg-ymgold selection:text-black">
+
+  <!-- Полноэкранный живой визуализатор -->
+  <canvas id="zen-canvas"></canvas>
+
+  <!-- Невесомая подпись трека в левом нижнем углу, когда интерфейс скрыт в Дзен-режиме -->
+  <div id="zen-floating-meta" class="zen-floating-meta fixed bottom-7 left-8 z-10 max-w-md">
+    <div class="flex items-center gap-2.5 text-xs uppercase tracking-widest text-white/50 mb-1">
+      <span id="zen-float-dot" class="w-1.5 h-1.5 rounded-full bg-ymgold"></span>
+      <span id="zen-float-mood">ВОЛНА // ДЗЕН</span>
+    </div>
+    <div id="zen-float-title" class="text-lg font-medium text-white/90 truncate drop-shadow-md">Живое полотно</div>
+    <div id="zen-float-artist" class="text-sm text-white/60 truncate drop-shadow">Аудио-реактивная сцена</div>
+  </div>
+
+  <!-- ОСНОВНОЙ КОНТЕЙНЕР ИНТЕРФЕЙСА -->
+  <div id="ui-root" class="relative z-20 flex flex-col justify-between w-full h-full p-3 sm:p-5 pointer-events-none">
+
+    <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ ЯНДЕКС МУЗЫКИ ==================== -->
+    <header class="zen-top-bar pointer-events-auto w-full max-w-[1600px] mx-auto">
+      <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Бренд + Статус нулевого сбора данных -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="relative flex items-center justify-center w-8 h-8 rounded-xl bg-ymgold/15 border border-ymgold/30 text-ymgold">
+              <!-- Иконка волны -->
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M3 12h2.5l2.5-6 4 12 3.5-9 2.5 3H21"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold tracking-tight text-sm sm:text-base text-white">ВОЛНА <span class="text-white/35 font-light">//</span> ДЗЕН</span>
+              </div>
+              <div class="hidden xl:flex items-center gap-1.5 text-[10px] text-white/45">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
+                <span>0% сбора данных • Локально в браузере</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden md:block h-5 w-px bg-white/10 mx-1"></div>
+
+          <!-- Прямые функциональные разделы Яндекс Музыки (открываются в единой вкладке-компаньоне) -->
+          <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar" aria-label="Разделы Яндекс Музыки">
+            <button type="button" data-ym-nav="https://music.yandex.ru/home" class="ym-nav-btn group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-ymgold/15 hover:bg-ymgold/25 text-ymgold border border-ymgold/25 transition-all whitespace-nowrap" title="Открыть «Мою волну» во вкладке Яндекс Музыки">
+              <span class="w-2 h-2 rounded-full bg-ymgold group-hover:scale-125 transition-transform shadow-[0_0_8px_#FFCC00]"></span>
+              <span>Моя волна</span>
+            </button>
+
+            <button type="button" data-ym-nav="https://music.yandex.ru/collection" class="ym-nav-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm text-white/75 hover:text-white hover:bg-white/10 transition-all whitespace-nowrap" title="Открыть коллекцию «Мне нравится» в Яндекс Музыке">
+              Коллекция
+            </button>
+
+            <button type="button" data-ym-nav="https://music.yandex.ru/chart" class="ym-nav-btn hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs sm:text-sm text-white/75 hover:text-white hover:bg-white/10 transition-all whitespace-nowrap" title="Открыть Чарт Яндекс Музыки">
+              Чарт
+            </button>
+
+            <button type="button" data-ym-nav="https://music.yandex.ru/new-releases" class="ym-nav-btn hidden lg:inline-flex px-2.5 py-1.5 rounded-xl text-xs sm:text-sm text-white/75 hover:text-white hover:bg-white/10 transition-all whitespace-nowrap" title="Открыть Новинки Яндекс Музыки">
+              Новинки
+            </button>
+          </nav>
+        </div>
+
+        <!-- Поиск в Яндекс Музыке + Управление источником звука и Мини-скриптом -->
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+
+          <!-- Поиск треков/артистов напрямую в Яндекс Музыке -->
+          <form id="ym-search-form" class="relative flex items-center">
+            <svg class="w-3.5 h-3.5 text-white/40 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+            </svg>
+            <input id="ym-search-input" type="text" placeholder="Поиск в Я.Музыке..." autocomplete="off" class="selectable-text w-36 sm:w-48 focus:w-56 sm:focus:w-64 transition-all duration-300 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/10 focus:border-ymgold/50 rounded-xl pl-8 pr-3 py-1.5 text-xs sm:text-sm text-white placeholder-white/40 outline-none">
+          </form>
+
+          <!-- Индикатор статуса моста (Tampermonkey) -->
+          <button id="btn-bridge-status" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-white/65 transition-all" title="Статус связи с вкладкой Яндекс Музыки (нажмите для настройки мини-скрипта)">
+            <span id="bridge-dot" class="w-2 h-2 rounded-full bg-white/30 transition-colors"></span>
+            <span id="bridge-label">Мост: ждёт скрипт</span>
+          </button>
+
+          <!-- Кнопка 1: Захват звука вкладки Яндекс Музыки -->
+          <button id="btn-capture-tab" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all active:scale-95" title="Подключить реальный аудиопоток из вкладки Яндекс Музыки">
+            <svg class="w-4 h-4 text-ymgold shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v18M8 7v10M4 10v4M16 7v10M20 10v4" stroke-linecap="round"></path>
+            </svg>
+            <span id="capture-btn-text">Звук вкладки</span>
+          </button>
+
+          <!-- Кнопка 2: Встроенный Демо-бит для мгновенной проверки живых сцен -->
+          <button id="btn-demo-audio" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/85 transition-all active:scale-95" title="Включить встроенный процедурный бит для проверки реакции живых изображений">
+            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+            <span id="demo-btn-text">Демо-бит</span>
+          </button>
+
+          <!-- Кнопка открытия модального окна: Мини-скрипт и Скачать сайт -->
+          <button id="btn-open-modal" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/80 hover:text-white transition-all" title="Установить необязательный мини-скрипт управления треками и лайками или скачать готовый сайт">
+            <svg class="w-4 h-4 text-white/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="hidden md:inline">Скрипт и Сайт</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ==================== ЦЕНТРАЛЬНАЯ НЕНАВЯЗЧИВАЯ ПОДСКАЗКА БЫСТРОГО СТАРТА ==================== -->
+    <main class="flex-1 flex items-center justify-center px-2">
+      <div id="quickstart-card" class="zen-center-card pointer-events-auto glass-panel rounded-3xl p-5 sm:p-6 max-w-lg w-full text-center relative">
+        <button id="btn-close-quickstart" type="button" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-colors" title="Скрыть подсказку">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path>
+          </svg>
+        </button>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ymgold/10 border border-ymgold/25 text-ymgold text-xs font-medium mb-3">
+          <span>Приватная живая обложка для Яндекс Музыки</span>
+        </div>
+
+        <h1 class="text-lg sm:text-xl font-semibold text-white tracking-tight mb-2">
+          Музыка играет в Яндексе — здесь она оживает
+        </h1>
+        <p class="text-xs sm:text-sm text-white/65 leading-relaxed mb-5">
+          Сайт не просит паролей и не собирает данные. Изображения сами подстраиваются под спокойный эмбиент, грув или плотный бас в 60 FPS.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-left">
+          <button id="card-btn-capture" type="button" class="group p-3.5 rounded-2xl bg-ymgold text-black font-medium hover:bg-[#ffd633] transition-all flex flex-col justify-between gap-1.5 shadow-[0_8px_28px_rgba(255,204,0,0.22)]">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-sm font-semibold">1. Подключить вкладку</span>
+              <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] text-black/70 font-normal">Выберите вкладку Яндекс Музыки и отметьте «Аудио вкладки»</span>
+          </button>
+
+          <button id="card-btn-demo" type="button" class="group p-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-white font-medium transition-all flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-sm font-semibold">Проверить Демо-бит</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="text-[11px] text-white/55 font-normal">Запустить встроенный бит и посмотреть реакцию живых сцен</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-white/50 pt-2 border-t border-white/10">
+          <button id="card-btn-ym" type="button" class="hover:text-ymgold transition-colors underline underline-offset-4">
+            Открыть music.yandex.ru ↗
+          </button>
+          <span>•</span>
+          <button id="card-btn-script" type="button" class="hover:text-white transition-colors underline underline-offset-4">
+            Мини-скрипт для лайков ❤️ и переключения треков
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== НИЖНЯЯ МИНИМАЛИСТИЧНАЯ ПАНЕЛЬ ПЛЕЕРА И ВИЗУАЛА ==================== -->
+    <footer class="zen-bottom-bar pointer-events-auto w-full max-w-[1600px] mx-auto">
+      <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3.5">
+
+        <!-- Левый блок: Обложка / Эквалайзер + Название трека + Атмосфера -->
+        <div class="flex items-center gap-3.5 w-full lg:w-[32%] min-w-0">
+          <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-white/[0.06] border border-white/10 shrink-0 flex items-center justify-center">
+            <!-- Обложка из Яндекс Музыки (приходит через мост) -->
+            <img id="track-artwork" src="" alt="Обложка" class="hidden w-full h-full object-cover">
+            <!-- Анимированный минималистичный эквалайзер, когда обложки нет -->
+            <div id="track-eq-fallback" class="flex items-end gap-[3px] h-5">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <div id="track-title" class="text-sm sm:text-[15px] font-medium text-white truncate">
+                Ожидание музыки
+              </div>
+              <span id="mood-pill" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-white/[0.07] text-white/70 border border-white/10">
+                Спокойствие
+              </span>
+            </div>
+            <div id="track-artist" class="text-xs text-white/55 truncate mt-0.5">
+              Подключите звук вкладки или включите Демо-бит
+            </div>
+          </div>
+        </div>
+
+        <!-- Центральный блок: Дизлайк • Назад • Пауза/Старт • Вперёд • Лайк -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3">
+          <!-- Дизлайк (Не нравится) -->
+          <button id="btn-cmd-dislike" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white/55 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Не нравится / Пропустить трек в Моей волне (Клавиша D)">
+            <!-- Перечёркнутое сердце в стиле Яндекс Музыки -->
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.5 12.572l-7.5 7.428-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 0 1 8.526 4.104"></path>
+              <path d="M3 3l18 18"></path>
+            </svg>
+          </button>
+
+          <!-- Предыдущий трек -->
+          <button id="btn-cmd-prev" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Предыдущий трек (Клавиша P)">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"></path>
+            </svg>
+          </button>
+
+          <!-- Воспроизведение / Пауза -->
+          <button id="btn-cmd-play" type="button" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-white text-obsidian hover:bg-ymgold hover:text-black shadow-[0_6px_24px_rgba(255,255,255,0.16)] active:scale-95 transition-all" title="Воспроизведение / Пауза (Пробел или K)">
+            <svg id="icon-play" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+            <svg id="icon-pause" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+          </button>
+
+          <!-- Следующий трек -->
+          <button id="btn-cmd-next" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Следующий трек (Клавиша N)">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+            </svg>
+          </button>
+
+          <!-- Лайк (Мне нравится) -->
+          <button id="btn-cmd-like" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white/65 hover:text-ymcrimson hover:bg-white/10 active:scale-90 transition-all" title="Мне нравится (Клавиша F)">
+            <svg id="icon-like-heart" class="w-[19px] h-[19px] transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Правый блок: Режим визуала, Автоподбор сцен, Своё фото, Спектр, Чувствительность и Дзен -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-end gap-1.5 sm:gap-2 w-full lg:w-[38%]">
+
+          <!-- Переключатель 3 визуальных стилей -->
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-white/[0.05] border border-white/10">
+            <button type="button" data-vis-mode="scenes" class="vis-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white/15 text-white transition-all">
+              Живые сцены
+            </button>
+            <button type="button" data-vis-mode="nebula" class="vis-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-white/60 hover:text-white transition-all">
+              Туманность
+            </button>
+            <button type="button" data-vis-mode="aurora" class="vis-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-white/60 hover:text-white transition-all">
+              Аврора
+            </button>
+          </div>
+
+          <!-- Автоподбор сцен под характер музыки -->
+          <button id="btn-auto-scene" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-ymgold/15 text-ymgold border border-ymgold/30 hover:bg-ymgold/25 transition-all" title="Автоматически подбирать живые фоны под темп и энергию музыки">
+            Автоподбор
+          </button>
+
+          <!-- Следующая сцена вручную -->
+          <button id="btn-next-scene" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/75 hover:text-white transition-all" title="Сменить живую сцену (Клавиша S)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M16 16h5v5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+
+          <!-- Загрузить своё локальное изображение (никуда не отправляется) -->
+          <label for="input-custom-photo" class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/75 hover:text-white transition-all cursor-pointer" title="Оживить своё фото с устройства (остаётся строго в памяти браузера)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <circle cx="8.5" cy="9.5" r="1.5"></circle>
+              <path d="M21 15l-5-5L5 20" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </label>
+          <input id="input-custom-photo" type="file" accept="image/*" multiple="" class="hidden">
+
+          <!-- Режим графического спектра поверх сцены -->
+          <button id="btn-spectrum-style" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/75 hover:text-white transition-all" title="Переключить стиль спектра: Линия горизонта / Кольцо волны / Чистое полотно">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12h3l2-5 3 10 3-7 2 4h7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+
+          <!-- Ползунок чувствительности к басу -->
+          <div class="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10" title="Чувствительность реакции изображения на бас и ритм">
+            <span class="text-[10px] uppercase tracking-wider text-white/45">Импульс</span>
+            <input id="slider-sensitivity" type="range" min="0.4" max="2.2" step="0.05" value="1.15" class="zen-slider w-16">
+          </div>
+
+          <!-- Закрепить интерфейс (отключить автоскрытие) -->
+          <button id="btn-pin-ui" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/60 hover:text-white transition-all" title="Закрепить интерфейс (не скрывать панели через 3.5 сек бездействия мыши)">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+
+          <!-- Во весь экран (Fullscreen) -->
+          <button id="btn-fullscreen" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/75 hover:text-white transition-all" title="Полноэкранный режим">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+
+        </div>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: МИНИ-СКРИПТ И БЕСПЛАТНЫЙ ХОСТИНГ ==================== -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm">
+    <div class="glass-modal rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden selectable-text">
+
+      <!-- Шапка модального окна -->
+      <div class="flex items-center justify-between px-5 py-4 sm:px-7 sm:py-5 border-b border-white/10">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-white">Управление Яндекс Музыкой и Ваш бесплатный сайт</h2>
+          <p class="text-xs text-white/55 mt-0.5">Никаких серверов, паролей и токенов — всё работает напрямую между двумя вкладками вашего браузера</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Вкладки модального окна -->
+      <div class="flex items-center gap-2 px-5 sm:px-7 pt-3 border-b border-white/10 bg-white/[0.02]">
+        <button type="button" data-modal-tab="script" class="modal-tab-btn pb-3 px-1 text-xs sm:text-sm font-medium border-b-2 border-ymgold text-ymgold transition-all">
+          1. Мини-скрипт (Лайки ❤️ и Треки)
+        </button>
+        <button type="button" data-modal-tab="hosting" class="modal-tab-btn pb-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-white/55 hover:text-white transition-all">
+          2. Скачать сайт и Бесплатный хостинг (0 ₽)
+        </button>
+      </div>
+
+      <!-- Контент вкладок -->
+      <div class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5 text-sm text-white/80">
+
+        <!-- ВКЛАДКА 1: НЕОБЯЗАТЕЛЬНЫЙ МИНИ-СКРИПТ TAMPERMONKEY -->
+        <div id="tab-content-script" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+              <div class="text-xs font-semibold text-ymgold mb-1">Шаг 1 • Расширение</div>
+              <p class="text-xs text-white/65 leading-relaxed">
+                Установите бесплатный менеджер пользовательских скриптов <strong>Tampermonkey</strong> или <strong>Violentmonkey</strong> для вашего браузера.
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+              <div class="text-xs font-semibold text-ymgold mb-1">Шаг 2 • Вставьте код</div>
+              <p class="text-xs text-white/65 leading-relaxed">
+                Нажмите «Создать новый скрипт», вставьте код ниже и сохраните (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+S</kbd>).
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+              <div class="text-xs font-semibold text-ymgold mb-1">Шаг 3 • Готово!</div>
+              <p class="text-xs text-white/65 leading-relaxed">
+                Обновите вкладку <code class="text-white">music.yandex.ru</code>. Индикатор «Мост» загорится зелёным — появятся обложки, лайки и переключение!
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="text-xs text-white/55">
+              Скрипт автоматически распознаёт ваш сайт по мета-тегу <code class="text-white/80 font-mono">&lt;meta name="ym-zen-visualizer"&gt;</code> на любом адресе.
+            </div>
+            <button id="btn-copy-userscript" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-ymgold text-black hover:bg-[#ffd633] active:scale-95 transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-script-label">Скопировать мини-скрипт</span>
+            </button>
+          </div>
+
+          <div class="relative rounded-2xl bg-[#040508] border border-white/10 overflow-hidden">
+            <pre class="p-4 text-[11px] sm:text-xs font-mono text-emerald-300/90 overflow-x-auto max-h-64 custom-scroll leading-relaxed"><code id="userscript-code-block"></code></pre>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: СКАЧАТЬ ГОТОВЫЙ САЙТ И БЕСПЛАТНЫЙ ХОСТИНГ -->
+        <div id="tab-content-hosting" class="hidden space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl bg-ymgold/10 border border-ymgold/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-semibold text-white">Готовый автономный файл <code class="font-mono text-ymgold">index.html</code></h3>
+              <p class="text-xs text-white/70 mt-1 leading-relaxed">
+                Весь ваш сайт уже упакован в один чистый файл. Его можно сразу открыть двойным кликом на компьютере (там без ограничений работает захват звука вкладки!) или бесплатно выложить в интернет за 1 минуту.
+              </p>
+            </div>
+            <button id="btn-download-site" type="button" class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-ymgold text-black hover:bg-[#ffd633] active:scale-95 transition-all shadow-lg">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Скачать index.html</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+              <div class="text-xs font-semibold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-ymgold"></span>
+                <span>Способ А: Cloudflare Pages (0 ₽ за 30 секунд)</span>
+              </div>
+              <ol class="text-xs text-white/65 space-y-1.5 list-decimal list-inside leading-relaxed">
+                <li>Скачайте <code class="text-white">index.html</code> кнопкой выше и положите его в пустую папку.</li>
+                <li>Зайдите в бесплатный кабинет <strong>Cloudflare Pages</strong> → <em>Create application → Upload assets</em>.</li>
+                <li>Перетащите папку и получите красивую постоянную HTTPS-ссылку вида <code class="text-white">ваш-проект.pages.dev</code>.</li>
+              </ol>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+              <div class="text-xs font-semibold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Способ Б: GitHub Pages (0 ₽ навсегда)</span>
+              </div>
+              <ol class="text-xs text-white/65 space-y-1.5 list-decimal list-inside leading-relaxed">
+                <li>Создайте публичный репозиторий на <strong>GitHub</strong> и загрузите в него файл <code class="text-white">index.html</code>.</li>
+                <li>Откройте <em>Settings → Pages</em> и выберите ветку <code class="text-white">main</code>.</li>
+                <li>Через минуту ваш сайт заработает по адресу <code class="text-white">имя.github.io/волна</code>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-white/60 leading-relaxed">
+            <strong class="text-white/90">Гарантия нулевого сбора данных:</strong> Сайт полностью статический. Звуковой поток раскладывается на частоты через браузерный <code class="text-white/80">Web Audio API</code> в оперативной памяти вашей видеокарты и процессора и никогда никуда не записывается и не передаётся. Авторизация остаётся исключительно внутри официальной вкладки <code class="text-white/80">music.yandex.ru</code>.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- КОНТЕЙНЕР НЕНАВЯЗЧИВЫХ УВЕДОМЛЕНИЙ (ВМЕСТО ALERT) -->
+  <div id="toast-container" class="fixed top-20 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== ГЛАВНЫЙ СКРИПТ ПРИЛОЖЕНИЯ ==================== -->
+  <script>
+    // Сохраняем эталонный исходный код страницы до любых динамических изменений DOM,
+    // чтобы кнопка «Скачать index.html» отдавала идеально чистый готовый сайт.
+    const PRISTINE_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. КОД НЕОБЯЗАТЕЛЬНОГО МИНИ-СКРИПТА TAMPERMONKEY / VIOLENTMONKEY
+      // =========================================================================
+      const USERSCRIPT_SOURCE = [
+        '// ==UserScript==',
+        '// @name         ВОЛНА // ДЗЕН — Мост для Яндекс Музыки',
+        '// @namespace    ym-zen-companion',
+        '// @version      1.2.0',
+        '// @description  Локальный мост между вкладкой Яндекс Музыки и визуализатором ВОЛНА // ДЗЕН (0% сбора данных)',
+        '// @match        https://music.yandex.ru/*',
+        '// @match        https://music.yandex.by/*',
+        '// @match        https://music.yandex.kz/*',
+        '// @match        https://music.yandex.com/*',
+        '// @match        *://*/*',
+        '// @grant        GM_setValue',
+        '// @grant        GM_getValue',
+        '// @grant        GM_addValueChangeListener',
+        '// @run-at       document-idle',
+        '// ==/UserScript==',
+        '',
+        '(function () {',
+        '  "use strict";',
+        '  const isYandexMusic = /^music\\.yandex\\.(ru|by|kz|com)$/.test(location.hostname);',
+        '  const isZenVisualizer = !!document.querySelector(\'meta[name="ym-zen-visualizer"]\');',
+        '  if (!isYandexMusic && !isZenVisualizer) return; // Нулевое влияние на любые другие сайты',
+        '',
+        '  // --- ЧАСТЬ А: РАБОТА НА ВКЛАДКЕ ЯНДЕКС МУЗЫКИ ---',
+        '  if (isYandexMusic) {',
+        '    const getBar = () => document.querySelector(\'[class*="PlayerBarDesktop"], [class*="PlayerBarMobile"], [class*="PlayerBar"], .player-controls, footer\') || document;',
+        '',
+        '    const publishState = () => {',
+        '      const bar = getBar();',
+        '      const meta = (navigator.mediaSession && navigator.mediaSession.metadata) || null;',
+        '      const likeBtn = bar.querySelector(\'button[aria-label="Нравится"], button[aria-label*="Нравится"], .d-like_theme-player\');',
+        '      const pauseBtn = bar.querySelector(\'button[aria-label*="Пауз"], [title*="Пауз"]\');',
+        '      const liked = likeBtn ? (likeBtn.getAttribute("aria-pressed") === "true" || /liked|active/i.test(likeBtn.className)) : false;',
+        '      const playing = (navigator.mediaSession && navigator.mediaSession.playbackState === "playing") || !!pauseBtn;',
+        '      const artList = meta && meta.artwork ? meta.artwork : [];',
+        '      const artwork = artList.length ? artList[artList.length - 1].src : "";',
+        '',
+        '      GM_setValue("ym_zen_state", JSON.stringify({',
+        '        title: meta ? meta.title : "",',
+        '        artist: meta ? meta.artist : "",',
+        '        album: meta ? meta.album : "",',
+        '        artwork,',
+        '        playing,',
+        '        liked,',
+        '        ts: Date.now()',
+        '      }));',
+        '    };',
+        '',
+        '    setInterval(publishState, 700);',
+        '',
+        '    const triggerKey = (key) => {',
+        '      document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));',
+        '    };',
+        '',
+        '    GM_addValueChangeListener("ym_zen_cmd", (_name, _oldVal, newVal) => {',
+        '      if (!newVal) return;',
+        '      try {',
+        '        const cmd = JSON.parse(newVal);',
+        '        if (!cmd || Date.now() - cmd.ts > 5000) return;',
+        '        const bar = getBar();',
+        '        const map = {',
+        '          playPause: [\'button[aria-label*="Пауз"], button[aria-label*="Воспроизвед"], button[aria-label*="Играть"]\', "k"],',
+        '          next:      [\'button[aria-label*="Следующ"], button[title*="Следующ"]\', "n"],',
+        '          prev:      [\'button[aria-label*="Предыдущ"], button[title*="Предыдущ"]\', "p"],',
+        '          like:      [\'button[aria-label="Нравится"], button[aria-label*="Нравится"]\', "f"],',
+        '          dislike:   [\'button[aria-label="Не нравится"], button[aria-label*="Не нравится"]\', "d"]',
+        '        };',
+        '        const entry = map[cmd.action];',
+        '        if (!entry) return;',
+        '        const btn = bar.querySelector(entry[0]);',
+        '        if (btn) btn.click(); else triggerKey(entry[1]);',
+        '        setTimeout(publishState, 160);',
+        '      } catch (e) {}',
+        '    });',
+        '  }',
+        '',
+        '  // --- ЧАСТЬ Б: РАБОТА НА САЙТЕ ВИЗУАЛИЗАТОРА ВОЛНА // ДЗЕН ---',
+        '  if (isZenVisualizer) {',
+        '    const forwardToPage = (raw) => {',
+        '      if (!raw) return;',
+        '      try {',
+        '        window.postMessage({ source: "ym-zen-bridge", type: "YM_STATE", payload: JSON.parse(raw) }, "*");',
+        '      } catch (e) {}',
+        '    };',
+        '    forwardToPage(GM_getValue("ym_zen_state", ""));',
+        '    GM_addValueChangeListener("ym_zen_state", (_n, _o, val) => forwardToPage(val));',
+        '',
+        '    window.addEventListener("message", (e) => {',
+        '      if (e.data && e.data.source === "ym-zen-page" && e.data.type === "YM_CMD") {',
+        '        GM_setValue("ym_zen_cmd", JSON.stringify({ action: e.data.action, ts: Date.now() }));',
+        '      }',
+        '    });',
+        '  }',
+        '})();'
+      ].join('\n');
+
+      // Вставляем код скрипта в блок модального окна
+      const codeBlockEl = document.getElementById('userscript-code-block');
+      if (codeBlockEl) {
+        codeBlockEl.textContent = USERSCRIPT_SOURCE;
+      }
+
+      // =========================================================================
+      // 2. КОЛЛЕКЦИЯ ЖИВЫХ АТМОСФЕРНЫХ СЦЕН (9 СЦЕН ПО 3 ПРОФИЛЯМ + FALLBACK)
+      // =========================================================================
+      const LIVING_SCENES = [
+        // --- ПРОФИЛЬ 1: СПОКОЙСТВИЕ / ЭМБИЕНТ (calm) ---
+        {
+          id: 'calm-forest',
+          title: 'Туманный северный лес',
+          mood: 'calm',
+          url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#060b11', '#0f2128', '#1c3b3c'],
+          glowColor: [94, 234, 212],
+          horizonY: 0.62,
+          particleType: 'fireflies'
+        },
+        {
+          id: 'calm-aurora',
+          title: 'Сияние над тихим фьордом',
+          mood: 'calm',
+          url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#040711', '#092230', '#134e4a'],
+          glowColor: [52, 211, 153],
+          horizonY: 0.56,
+          particleType: 'fireflies'
+        },
+        {
+          id: 'calm-ocean',
+          title: 'Сумеречный горизонт океана',
+          mood: 'calm',
+          url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#080b18', '#172544', '#2e4068'],
+          glowColor: [125, 211, 252],
+          horizonY: 0.58,
+          particleType: 'fireflies'
+        },
+
+        // --- ПРОФИЛЬ 2: ПОТОК / ГРУВ (groove) ---
+        {
+          id: 'groove-rain-city',
+          title: 'Ночной неон за мокрым стеклом',
+          mood: 'groove',
+          url: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#090614', '#1e1338', '#3b1c54'],
+          glowColor: [244, 114, 182],
+          horizonY: 0.55,
+          particleType: 'rainBokeh'
+        },
+        {
+          id: 'groove-mountain-road',
+          title: 'Горный перевал в сумерках',
+          mood: 'groove',
+          url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#080910', '#1a1e30', '#3a334a'],
+          glowColor: [255, 204, 0],
+          horizonY: 0.60,
+          particleType: 'rainBokeh'
+        },
+        {
+          id: 'groove-cosmic-clouds',
+          title: 'Над облаками на закате',
+          mood: 'groove',
+          url: 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#090712', '#221836', '#582c4d'],
+          glowColor: [251, 146, 60],
+          horizonY: 0.58,
+          particleType: 'rainBokeh'
+        },
+
+        // --- ПРОФИЛЬ 3: ДРАЙВ / ИМПУЛЬС (drive) ---
+        {
+          id: 'drive-highway',
+          title: 'Скоростная ночная магистраль',
+          mood: 'drive',
+          url: 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#090509', '#271024', '#521933'],
+          glowColor: [255, 204, 0],
+          horizonY: 0.62,
+          particleType: 'embers'
+        },
+        {
+          id: 'drive-storm',
+          title: 'Грозовой фронт и разряды',
+          mood: 'drive',
+          url: 'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#05060f', '#15193b', '#312e81'],
+          glowColor: [167, 139, 250],
+          horizonY: 0.52,
+          particleType: 'embers'
+        },
+        {
+          id: 'drive-volcano',
+          title: 'Огненный горизонт импульса',
+          mood: 'drive',
+          url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=85',
+          skyColors: ['#0c0406', '#2f0a14', '#6b1420'],
+          glowColor: [255, 77, 109],
+          horizonY: 0.56,
+          particleType: 'embers'
+        }
+      ];
+
+      const MOOD_LABELS = {
+        calm: 'Спокойствие',
+        groove: 'Поток',
+        drive: 'Драйв'
+      };
+
+      // =========================================================================
+      // 3. ГЛОБАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+      // =========================================================================
+      const state = {
+        // Режимы визуализации
+        visMode: 'scenes',          // 'scenes' | 'nebula' | 'aurora'
+        spectrumStyle: 'horizon',   // 'horizon' | 'ring' | 'off'
+        autoScene: true,
+        sensitivity: 1.15,
+        uiPinned: false,
+
+        // Источник звука
+        audioSource: 'none',        // 'none' | 'tab' | 'demo'
+        demoPlaying: false,
+
+        // Аудио-метрики реального времени (0..1+)
+        subBass: 0,
+        kickImpulse: 0,
+        midEnergy: 0,
+        highSparkle: 0,
+        overallEnergy: 0,
+        detectedMood: 'calm',
+        lastAutoSceneSwitch: 0,
+
+        // Связь с вкладкой Яндекс Музыки через мини-скрипт
+        bridgeConnected: false,
+        lastBridgeHeartbeat: 0,
+        ymTrack: {
+          title: '',
+          artist: '',
+          album: '',
+          artwork: '',
+          playing: false,
+          liked: false
+        },
+
+        // Текущая и предыдущая сцены для плавного 2.5-секундного кроссфейда
+        currentSceneIndex: 0,
+        prevSceneIndex: -1,
+        sceneTransition: 1,        // 0..1 (1 = переход завершён)
+        sceneTransitionStart: 0,
+        customScenes: []
+      };
+
+      // Предзагрузка изображений сцен с поддержкой CORS и резервной отрисовкой
+      const loadedImages = new Map();
+      function preloadSceneImage(scene) {
+        if (loadedImages.has(scene.id)) return loadedImages.get(scene.id);
+        const entry = { img: new Image(), ready: false, failed: false };
+        if (!scene.isLocalBlob) {
+          entry.img.crossOrigin = 'anonymous';
+        }
+        entry.img.onload = () => { entry.ready = true; };
+        entry.img.onerror = () => { entry.failed = true; };
+        entry.img.src = scene.url;
+        loadedImages.set(scene.id, entry);
+        return entry;
+      }
+
+      // Предзагружаем стартовую сцену и соседние
+      LIVING_SCENES.forEach(preloadSceneImage);
+
+      function getAllScenes() {
+        return state.customScenes.length > 0
+          ? [...state.customScenes, ...LIVING_SCENES]
+          : LIVING_SCENES;
+      }
+
+      function switchToSceneIndex(newIndex) {
+        const scenes = getAllScenes();
+        if (!scenes.length) return;
+        const wrapped = ((newIndex % scenes.length) + scenes.length) % scenes.length;
+        if (wrapped === state.currentSceneIndex && state.sceneTransition >= 1) return;
+
+        state.prevSceneIndex = state.currentSceneIndex;
+        state.currentSceneIndex = wrapped;
+        state.sceneTransition = 0;
+        state.sceneTransitionStart = performance.now();
+        state.lastAutoSceneSwitch = performance.now();
+        preloadSceneImage(scenes[wrapped]);
+        updateTrackDisplayUI();
+      }
+
+      function switchToSceneByMood(mood) {
+        if (state.customScenes.length > 0 && state.autoScene) {
+          // Если загружено несколько своих фото — плавно чередуем их
+          if (state.customScenes.length > 1) {
+            const nextCustom = (state.currentSceneIndex + 1) % state.customScenes.length;
+            switchToSceneIndex(nextCustom);
+            return;
+          }
+        }
+        const scenes = getAllScenes();
+        const candidates = [];
+        scenes.forEach((sc, idx) => {
+          if (sc.mood === mood && idx !== state.currentSceneIndex) {
+            candidates.push(idx);
+          }
+        });
+        if (candidates.length > 0) {
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          switchToSceneIndex(chosen);
+        }
+      }
+
+      // =========================================================================
+      // 4. УВЕДОМЛЕНИЯ (TOAST) ВМЕСТО ALERT()
+      // =========================================================================
+      const toastContainer = document.getElementById('toast-container');
+
+      function showToast(message, options = {}) {
+        const { actionText = '', onAction = null, duration = 5200, tone = 'default' } = options;
+        const toast = document.createElement('div');
+        const borderClass = tone === 'gold'
+          ? 'border-ymgold/40'
+          : tone === 'error'
+            ? 'border-ymcrimson/45'
+            : 'border-white/15';
+
+        toast.className = `pointer-events-auto glass-modal rounded-2xl p-3.5 sm:p-4 border ${borderClass} text-xs sm:text-sm text-white shadow-2xl transition-all duration-300 opacity-0 translate-y-2`;
+
+        const contentWrap = document.createElement('div');
+        contentWrap.className = 'flex flex-col gap-2.5';
+
+        const textSpan = document.createElement('div');
+        textSpan.className = 'leading-relaxed text-white/90';
+        textSpan.textContent = message;
+        contentWrap.appendChild(textSpan);
+
+        if (actionText && typeof onAction === 'function') {
+          const btnRow = document.createElement('div');
+          btnRow.className = 'flex items-center justify-end gap-2';
+          const actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-ymgold text-black hover:bg-[#ffd633] transition-colors';
+          actBtn.textContent = actionText;
+          actBtn.addEventListener('click', () => {
+            onAction();
+            dismiss();
+          });
+          btnRow.appendChild(actBtn);
+          contentWrap.appendChild(btnRow);
+        }
+
+        toast.appendChild(contentWrap);
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        let removed = false;
+        function dismiss() {
+          if (removed) return;
+          removed = true;
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }
+
+        setTimeout(dismiss, duration);
+      }
+
+      // =========================================================================
+      // 5. РЕАЛЬНОЕ АУДИО-ЯДРО: TAB AUDIO CAPTURE + ПРОЦЕДУРНЫЙ ДЕМО-СИНТЕЗАТОР
+      // =========================================================================
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let timeData = null;
+
+      // Для захвата вкладки
+      let tabStream = null;
+      let tabSourceNode = null;
+
+      // Для встроенного процедурного Демо-бита
+      let demoTimerId = null;
+      let demoMasterGain = null;
+      let demoPadNodes = [];
+      let demoStep = 0;
+      let demoPresetIndex = 0;
+
+      const DEMO_PRESETS = [
+        { name: 'Ночной неоновый грув', bpm: 118, chords: [[174.61, 207.65, 261.63, 311.13], [138.59, 174.61, 207.65, 261.63], [155.56, 196.00, 233.08, 293.66], [130.81, 155.56, 196.00, 246.94]], kickPower: 0.92 },
+        { name: 'Глубокий эмбиент-рассвет', bpm: 88, chords: [[146.83, 174.61, 220.00, 261.63], [116.54, 146.83, 174.61, 220.00], [130.81, 164.81, 196.00, 246.94], [110.00, 130.81, 164.81, 207.65]], kickPower: 0.42 },
+        { name: 'Импульс ночной трассы', bpm: 130, chords: [[164.81, 196.00, 246.94, 293.66], [130.81, 164.81, 196.00, 246.94], [146.83, 185.00, 220.00, 277.18], [123.47, 146.83, 185.00, 246.94]], kickPower: 1.0 }
+      ];
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          analyser.smoothingTimeConstant = 0.78;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          timeData = new Uint8Array(analyser.fftSize);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function stopTabCapture(silent = false) {
+        if (tabSourceNode) {
+          try { tabSourceNode.disconnect(); } catch (e) {}
+          tabSourceNode = null;
+        }
+        if (tabStream) {
+          tabStream.getTracks().forEach(t => t.stop());
+          tabStream = null;
+        }
+        if (state.audioSource === 'tab') {
+          state.audioSource = 'none';
+          updateAudioButtonsUI();
+          updateTrackDisplayUI();
+          if (!silent) {
+            showToast('Захват звука вкладки остановлен.');
+          }
+        }
+      }
+
+      async function startTabAudioCapture() {
+        // Если уже активен захват вкладки — выключаем его по повторному клику
+        if (state.audioSource === 'tab') {
+          stopTabCapture(false);
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          showToast(
+            'Ваш браузер или текущее превью ограничивает захват вкладки. Скачайте index.html для открытия в полной вкладке или нажмите «Демо-бит».',
+            { actionText: 'Включить Демо-бит', onAction: () => startDemoAudio(), tone: 'gold' }
+          );
+          return;
+        }
+
+        try {
+          ensureAudioContext();
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { width: 1, height: 1, frameRate: 1 },
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+
+          const audioTracks = stream.getAudioTracks();
+          if (!audioTracks || audioTracks.length === 0) {
+            // Останавливаем видеопоток, если галочка аудио не была отмечена
+            stream.getTracks().forEach(t => t.stop());
+            showToast(
+              'Вы не отметили галочку «Предоставить доступ к аудио вкладки» при выборе Яндекс Музыки. Попробуйте ещё раз.',
+              { actionText: 'Повторить', onAction: () => startTabAudioCapture(), tone: 'error', duration: 7500 }
+            );
+            return;
+          }
+
+          // Выключаем демо-бит, если он играл
+          stopDemoAudio(true);
+
+          tabStream = stream;
+          tabSourceNode = audioCtx.createMediaStreamSource(stream);
+          // Подключаем строго к анализатору (не в destination, чтобы звук из вкладки Яндекса не двоился!)
+          tabSourceNode.connect(analyser);
+
+          audioTracks[0].addEventListener('ended', () => {
+            stopTabCapture(false);
+          });
+
+          state.audioSource = 'tab';
+          hideQuickstartCard();
+          updateAudioButtonsUI();
+          updateTrackDisplayUI();
+          showToast('Звук вкладки подключён! Живые сцены теперь реагируют на Яндекс Музыку в реальном времени.', { tone: 'gold' });
+        } catch (err) {
+          const msg = (err && err.name === 'NotAllowedError')
+            ? 'Доступ к звуку вкладки отменён или ограничен песочницей предпросмотра. Откройте скачанный index.html в отдельной вкладке браузера или проверьте визуал на «Демо-бите».'
+            : 'Не удалось захватить звук вкладки в этом окне. Попробуйте «Демо-бит» или откройте сайт в отдельной вкладке Chrome / Яндекс Браузера / Edge.';
+          showToast(msg, {
+            actionText: 'Запустить Демо-бит',
+            onAction: () => startDemoAudio(),
+            tone: 'gold',
+            duration: 7500
+          });
+        }
+      }
+
+      // --- ПРОЦЕДУРНЫЙ ДЕМО-СИНТЕЗАТОР (ГЛУБОКИЙ 808 КИК + ТЁПЛЫЙ ПЭД + ХЭТЫ/АРП) ---
+      function triggerSynthKick(time, strength) {
+        if (!audioCtx || !demoMasterGain) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(138, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(31, time + 0.36);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.82 * strength, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.40);
+
+        osc.connect(gain);
+        gain.connect(demoMasterGain);
+        osc.start(time);
+        osc.stop(time + 0.42);
+      }
+
+      function triggerSynthHat(time, open = false) {
+        if (!audioCtx || !demoMasterGain) return;
+        const bufferSize = Math.floor(audioCtx.sampleRate * (open ? 0.16 : 0.045));
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * (open ? 0.38 : 0.22)));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(6800, time);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(open ? 0.16 : 0.10, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + (open ? 0.15 : 0.042));
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(demoMasterGain);
+        noise.start(time);
+      }
+
+      function triggerSynthArpNote(time, freq) {
+        if (!audioCtx || !demoMasterGain) return;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq * 2, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2800, time);
+        filter.frequency.exponentialRampToValueAtTime(650, time + 0.28);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.13, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(demoMasterGain);
+        osc.start(time);
+        osc.stop(time + 0.34);
+      }
+
+      function updateDemoPadChord(chordFreqs) {
+        if (!audioCtx || !demoMasterGain) return;
+        const now = audioCtx.currentTime;
+        if (demoPadNodes.length === 0) {
+          const padFilter = audioCtx.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.setValueAtTime(850, now);
+
+          const padGain = audioCtx.createGain();
+          padGain.gain.setValueAtTime(0.001, now);
+          padGain.gain.linearRampToValueAtTime(0.11, now + 0.8);
+
+          padFilter.connect(padGain);
+          padGain.connect(demoMasterGain);
+
+          chordFreqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+            osc.detune.setValueAtTime((idx - 1.5) * 7, now);
+            osc.frequency.setValueAtTime(f, now);
+            osc.connect(padFilter);
+            osc.start(now);
+            demoPadNodes.push({ osc, padFilter, padGain });
+          });
+        } else {
+          demoPadNodes.forEach((node, idx) => {
+            const target = chordFreqs[idx % chordFreqs.length];
+            node.osc.frequency.exponentialRampToValueAtTime(target, now + 0.25);
+            // Плавное дыхание фильтра
+            const cutoff = 620 + Math.sin(demoStep * 0.18) * 380;
+            node.padFilter.frequency.setValueAtTime(cutoff, now);
+          });
+        }
+      }
+
+      function startDemoAudio() {
+        if (state.audioSource === 'demo' && state.demoPlaying) {
+          stopDemoAudio(false);
+          return;
+        }
+
+        stopTabCapture(true);
+        stopDemoAudio(true);
+        ensureAudioContext();
+
+        demoMasterGain = audioCtx.createGain();
+        demoMasterGain.gain.setValueAtTime(0.72, audioCtx.currentTime);
+        demoMasterGain.connect(analyser);
+        demoMasterGain.connect(audioCtx.destination);
+
+        state.audioSource = 'demo';
+        state.demoPlaying = true;
+        demoStep = 0;
+        hideQuickstartCard();
+
+        const runStep = () => {
+          if (state.audioSource !== 'demo' || !state.demoPlaying || !audioCtx) return;
+          const preset = DEMO_PRESETS[demoPresetIndex % DEMO_PRESETS.length];
+          const stepDur = (60 / preset.bpm) / 4; // 16-я нота
+          const now = audioCtx.currentTime + 0.02;
+
+          const barStep = demoStep % 16;
+          const chordIdx = Math.floor(demoStep / 16) % preset.chords.length;
+          const currentChord = preset.chords[chordIdx];
+
+          if (barStep === 0) {
+            updateDemoPadChord(currentChord);
+          }
+
+          // Бочка на 0, 4, 8, 12 + синкопа на 10 или 14 в драйве
+          if (barStep === 0 || barStep === 4 || barStep === 8 || barStep === 12 || (preset.kickPower > 0.85 && barStep === 14)) {
+            triggerSynthKick(now, preset.kickPower);
+          }
+
+          // Хэты на слабую долю
+          if (barStep % 2 === 1) {
+            triggerSynthHat(now, barStep === 6 || barStep === 14);
+          }
+
+          // Мелодический арпеджиатор
+          if (barStep % 2 === 0 || barStep === 11) {
+            const note = currentChord[(barStep + chordIdx) % currentChord.length];
+            triggerSynthArpNote(now, note);
+          }
+
+          demoStep++;
+          demoTimerId = setTimeout(runStep, stepDur * 1000);
+        };
+
+        runStep();
+        updateAudioButtonsUI();
+        updateTrackDisplayUI();
+      }
+
+      function toggleDemoPause() {
+        if (state.audioSource !== 'demo') return;
+        if (state.demoPlaying) {
+          state.demoPlaying = false;
+          if (demoTimerId) {
+            clearTimeout(demoTimerId);
+            demoTimerId = null;
+          }
+          demoPadNodes.forEach(n => {
+            try { n.osc.stop(); n.osc.disconnect(); } catch (e) {}
+          });
+          demoPadNodes = [];
+        } else {
+          startDemoAudio();
+        }
+        updateAudioButtonsUI();
+        updateTrackDisplayUI();
+      }
+
+      function stopDemoAudio(silent = false) {
+        if (demoTimerId) {
+          clearTimeout(demoTimerId);
+          demoTimerId = null;
+        }
+        demoPadNodes.forEach(n => {
+          try { n.osc.stop(); n.osc.disconnect(); } catch (e) {}
+        });
+        demoPadNodes = [];
+        if (demoMasterGain) {
+          try { demoMasterGain.disconnect(); } catch (e) {}
+          demoMasterGain = null;
+        }
+        state.demoPlaying = false;
+        if (state.audioSource === 'demo') {
+          state.audioSource = 'none';
+          updateAudioButtonsUI();
+          updateTrackDisplayUI();
+          if (!silent) {
+            showToast('Демо-бит остановлен.');
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. АНАЛИЗ ЧАСТОТ В 60 FPS И ПРОФИЛИРОВАНИЕ НАСТРОЕНИЯ МУЗЫКИ (6 СЕК ОКНО)
+      // =========================================================================
+      let prevSubBass = 0;
+      const energyHistory = []; // Кольцевой буфер последних ~360 кадров (6 сек)
+
+      function updateAudioAnalysis() {
+        if (!analyser || state.audioSource === 'none' || (state.audioSource === 'demo' && !state.demoPlaying)) {
+          // Мягкое затухание в покое + деликатное холостое дыхание
+          state.subBass *= 0.90;
+          state.kickImpulse *= 0.88;
+          state.midEnergy *= 0.92;
+          state.highSparkle *= 0.92;
+          state.overallEnergy *= 0.92;
+          return;
+        }
+
+        analyser.getByteFrequencyData(freqData);
+        const sampleRate = audioCtx.sampleRate || 48000;
+        const binHz = sampleRate / analyser.fftSize;
+
+        const avgRange = (minHz, maxHz) => {
+          const start = Math.max(1, Math.floor(minHz / binHz));
+          const end = Math.min(freqData.length - 1, Math.ceil(maxHz / binHz));
+          if (end <= start) return 0;
+          let sum = 0;
+          for (let i = start; i <= end; i++) sum += freqData[i];
+          return (sum / (end - start + 1)) / 255;
+        };
+
+        const sens = state.sensitivity;
+        const rawSub = Math.min(1.35, avgRange(20, 115) * sens * 1.18);
+        const rawMid = Math.min(1.25, avgRange(120, 1250) * sens * 1.12);
+        const rawHigh = Math.min(1.25, avgRange(2000, 12000) * sens * 1.35);
+
+        // Детектор мгновенного удара бочки (Kick Impulse)
+        const bassDelta = rawSub - prevSubBass;
+        prevSubBass = rawSub * 0.65 + prevSubBass * 0.35;
+        if (bassDelta > 0.085 && rawSub > 0.24) {
+          state.kickImpulse = Math.min(1.0, state.kickImpulse * 0.35 + bassDelta * 3.1);
+        } else {
+          state.kickImpulse *= 0.86;
+        }
+
+        state.subBass += (rawSub - state.subBass) * 0.34;
+        state.midEnergy += (rawMid - state.midEnergy) * 0.24;
+        state.highSparkle += (rawHigh - state.highSparkle) * 0.28;
+
+        const weighted = state.subBass * 0.48 + state.midEnergy * 0.34 + state.highSparkle * 0.18 + state.kickImpulse * 0.25;
+        state.overallEnergy += (weighted - state.overallEnergy) * 0.15;
+
+        // 6-секундный скользящий профилировщик настроения трека
+        energyHistory.push(weighted);
+        if (energyHistory.length > 360) energyHistory.shift();
+
+        if (energyHistory.length >= 90) {
+          let sum = 0;
+          for (let i = 0; i < energyHistory.length; i++) sum += energyHistory[i];
+          const rollingAvg = sum / energyHistory.length;
+
+          let nextMood = 'calm';
+          if (rollingAvg > 0.56) {
+            nextMood = 'drive';
+          } else if (rollingAvg > 0.29) {
+            nextMood = 'groove';
+          }
+
+          if (nextMood !== state.detectedMood) {
+            state.detectedMood = nextMood;
+            updateMoodBadgeUI();
+
+            // Автосмена живой сцены при смене характера музыки (с кулдауном 20 секунд)
+            const now = performance.now();
+            if (state.autoScene && state.visMode === 'scenes' && now - state.lastAutoSceneSwitch > 20000) {
+              switchToSceneByMood(nextMood);
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 7. ПОЛНОЭКРАННЫЙ ГРАФИЧЕСКИЙ ДВИЖОК (ЖИВЫЕ СЦЕНЫ, ТУМАННОСТЬ, АВРОРА)
+      // =========================================================================
+      const canvas = document.getElementById('zen-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // --- Атмосферные частицы (105 частиц для живых сцен) ---
+      const PARTICLE_COUNT = 105;
+      const particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random(),
+          y: Math.random(),
+          size: 1 + Math.random() * 3.2,
+          speedX: (Math.random() - 0.5) * 0.0005,
+          speedY: -0.0003 - Math.random() * 0.0009,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.2 + Math.random() * 0.65
+        });
+      }
+
+      // --- Звёзды для генеративного режима «Туманность» ---
+      const STAR_COUNT = 230;
+      const nebulaStars = [];
+      for (let i = 0; i < STAR_COUNT; i++) {
+        nebulaStars.push({
+          x: (Math.random() - 0.5) * 2,
+          y: (Math.random() - 0.5) * 2,
+          z: Math.random()
+        });
+      }
+
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      // Отрисовка одной сцены (фото с Ken Burns + Bass Zoom ИЛИ процедурный пейзаж при офлайне)
+      function drawSingleSceneLayer(scene, timeSec, alpha) {
+        if (!scene || alpha <= 0.001) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const imgEntry = preloadSceneImage(scene);
+        // Микро-дыхание камеры + плавный дрейф + удар бочки
+        const driftX = Math.sin(timeSec * 0.13) * (cw * 0.018);
+        const driftY = Math.cos(timeSec * 0.10) * (ch * 0.014);
+        const scale = 1.065 + Math.sin(timeSec * 0.17) * 0.015 + state.subBass * 0.026 + state.kickImpulse * 0.042;
+        const subtleAngle = Math.sin(timeSec * 0.09) * 0.004 + state.kickImpulse * 0.0025;
+
+        ctx.translate(cw * 0.5 + driftX, ch * 0.5 + driftY);
+        ctx.rotate(subtleAngle);
+        ctx.scale(scale, scale);
+
+        if (imgEntry && imgEntry.ready && !imgEntry.failed && imgEntry.img.naturalWidth > 0) {
+          const iw = imgEntry.img.naturalWidth;
+          const ih = imgEntry.img.naturalHeight;
+          const coverRatio = Math.max(cw / iw, ch / ih);
+          const drawW = iw * coverRatio;
+          const drawH = ih * coverRatio;
+          ctx.drawImage(imgEntry.img, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        } else {
+          // Богатый процедурный атмосферный пейзаж (резерв при офлайне или до загрузки фото)
+          const grad = ctx.createLinearGradient(0, -ch * 0.5, 0, ch * 0.5);
+          grad.addColorStop(0, scene.skyColors[0]);
+          grad.addColorStop(0.55, scene.skyColors[1]);
+          grad.addColorStop(1, scene.skyColors[2]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(-cw * 0.6, -ch * 0.6, cw * 1.2, ch * 1.2);
+
+          // Мягкий силуэт дальних гор на горизонте
+          ctx.fillStyle = 'rgba(5, 7, 12, 0.72)';
+          ctx.beginPath();
+          const hy = (scene.horizonY - 0.5) * ch;
+          ctx.moveTo(-cw * 0.6, ch * 0.6);
+          for (let x = -cw * 0.6; x <= cw * 0.6; x += 40) {
+            const ridge = Math.sin(x * 0.0045) * 42 + Math.cos(x * 0.011) * 18;
+            ctx.lineTo(x, hy + ridge);
+          }
+          ctx.lineTo(cw * 0.6, ch * 0.6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Отрисовка реактивного светового свечения (Bloom) и частиц для режима «Живые сцены»
+      function renderLivingScenesMode(timeSec, dt) {
+        const scenes = getAllScenes();
+        const currentScene = scenes[state.currentSceneIndex] || LIVING_SCENES[0];
+
+        // Обновляем 2.5-секундный кроссфейд между сценами
+        if (state.sceneTransition < 1) {
+          const elapsed = (performance.now() - state.sceneTransitionStart) / 2500;
+          state.sceneTransition = Math.min(1, elapsed);
+        }
+
+        if (state.sceneTransition < 1 && state.prevSceneIndex >= 0 && scenes[state.prevSceneIndex]) {
+          drawSingleSceneLayer(scenes[state.prevSceneIndex], timeSec, 1);
+          drawSingleSceneLayer(currentScene, timeSec, smoothstep(state.sceneTransition));
+        } else {
+          drawSingleSceneLayer(currentScene, timeSec, 1);
+        }
+
+        // Световой аудио-реактивный Bloom от горизонта
+        const [r, g, b] = currentScene.glowColor || [255, 204, 0];
+        const bloomAlpha = 0.08 + state.midEnergy * 0.24 + state.kickImpulse * 0.18;
+        const glowY = ch * (currentScene.horizonY || 0.58);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const bloomGrad = ctx.createRadialGradient(
+          cw * 0.5, glowY, 10,
+          cw * 0.5, glowY, Math.max(cw, ch) * (0.48 + state.subBass * 0.18)
+        );
+        bloomGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${bloomAlpha.toFixed(3)})`);
+        bloomGrad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${(bloomAlpha * 0.35).toFixed(3)})`);
+        bloomGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = bloomGrad;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+
+        // Атмосферные физические частицы под тип сцены
+        const pType = currentScene.particleType || 'fireflies';
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        const speedBoost = 1 + state.highSparkle * 2.8 + state.kickImpulse * 3.4;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          if (pType === 'rainBokeh') {
+            // Мягкие косые капли и боке-огни ночного города
+            p.x += (-0.00035) * speedBoost * dt;
+            p.y += (0.0018 + (i % 5) * 0.0004) * speedBoost * dt;
+            if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+            if (p.x < -0.05) p.x = 1.05;
+
+            const px = p.x * cw;
+            const py = p.y * ch;
+            if (i % 4 === 0) {
+              // Крупное мягкое боке
+              const radius = p.size * (3.2 + state.midEnergy * 2.5);
+              const orbAlpha = (0.05 + state.highSparkle * 0.12) * p.alpha;
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${orbAlpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, radius, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Тонкий штрих дождя
+              ctx.strokeStyle = `rgba(220, 235, 255, ${(0.12 + state.highSparkle * 0.25) * p.alpha})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px - 3, py + 11 + state.subBass * 10);
+              ctx.stroke();
+            }
+          } else if (pType === 'embers') {
+            // Искры и тлеющие частицы для плотного бита / драйва
+            const swirl = Math.sin(timeSec * 2.1 + p.phase) * 0.0009 * (1 + state.subBass * 2);
+            p.x += (p.speedX + swirl) * speedBoost * dt;
+            p.y += (p.speedY * 1.45) * speedBoost * dt;
+            if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+            if (p.x < -0.05) p.x = 1.05;
+            if (p.x > 1.05) p.x = -0.05;
+
+            const px = p.x * cw;
+            const py = p.y * ch;
+            const rad = p.size * (0.75 + state.kickImpulse * 1.15);
+            const flicker = 0.45 + 0.55 * Math.sin(timeSec * 8 + p.phase);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(p.alpha * flicker * (0.45 + state.highSparkle * 0.7)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Calm: парящая звёздная пыль / лесные светлячки
+            p.x += Math.sin(timeSec * 0.6 + p.phase) * 0.00025 * speedBoost * dt;
+            p.y += p.speedY * 0.45 * speedBoost * dt;
+            if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+
+            const px = p.x * cw;
+            const py = p.y * ch;
+            const shimmer = 0.35 + 0.65 * Math.sin(timeSec * 2.4 + p.phase);
+            const rad = p.size * (0.85 + state.highSparkle * 0.9);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(p.alpha * shimmer * 0.55).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Кинематографическая дышащая виньетка (обеспечивает контраст минималистичного интерфейса)
+        const vigInner = Math.min(cw, ch) * (0.24 + state.kickImpulse * 0.06);
+        const vigOuter = Math.max(cw, ch) * 0.78;
+        const vig = ctx.createRadialGradient(cw * 0.5, ch * 0.5, vigInner, cw * 0.5, ch * 0.5, vigOuter);
+        vig.addColorStop(0, 'rgba(6, 7, 10, 0.06)');
+        vig.addColorStop(0.65, 'rgba(6, 7, 10, 0.34)');
+        vig.addColorStop(1, 'rgba(6, 7, 10, 0.82)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      // --- РЕЖИМ 2: ТУМАННОСТЬ (ГЕНЕРАТИВНЫЙ ГЛУБОКИЙ КОСМОС) ---
+      function renderNebulaMode(timeSec, dt) {
+        ctx.fillStyle = '#05060b';
+        ctx.fillRect(0, 0, cw, ch);
+
+        const cx = cw * 0.5;
+        const cy = ch * 0.5;
+
+        // Многослойные пульсирующие облака туманности
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const clouds = [
+          { col: [88, 28, 135], ox: -0.18, oy: -0.10, rad: 0.52, spd: 0.14 },
+          { col: [14, 116, 144], ox: 0.20, oy: 0.12, rad: 0.48, spd: -0.11 },
+          { col: [255, 190, 20], ox: 0.02, oy: 0.04, rad: 0.34, spd: 0.21 },
+          { col: [190, 24, 93], ox: -0.12, oy: 0.18, rad: 0.40, spd: -0.17 }
+        ];
+
+        clouds.forEach((c, idx) => {
+          const angle = timeSec * c.spd + idx;
+          const x = cx + Math.cos(angle) * cw * c.ox;
+          const y = cy + Math.sin(angle) * ch * c.oy;
+          const radius = Math.max(cw, ch) * c.rad * (0.88 + state.midEnergy * 0.32 + state.kickImpulse * 0.14);
+          const alpha = 0.15 + state.midEnergy * 0.22 + (idx === 2 ? state.subBass * 0.16 : 0);
+
+          const g = ctx.createRadialGradient(x, y, 5, x, y, radius);
+          g.addColorStop(0, `rgba(${c.col[0]}, ${c.col[1]}, ${c.col[2]}, ${alpha.toFixed(3)})`);
+          g.addColorStop(0.55, `rgba(${c.col[0]}, ${c.col[1]}, ${c.col[2]}, ${(alpha * 0.35).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, cw, ch);
+        });
+        ctx.restore();
+
+        // Поток звёзд, ускоряющийся под бас
+        const warpSpeed = (0.0022 + state.subBass * 0.012 + state.kickImpulse * 0.022) * dt;
+        ctx.save();
+        for (let i = 0; i < nebulaStars.length; i++) {
+          const s = nebulaStars[i];
+          s.z -= warpSpeed;
+          if (s.z <= 0.02) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1;
+          }
+          const sx = cx + (s.x / s.z) * (cw * 0.45);
+          const sy = cy + (s.y / s.z) * (ch * 0.45);
+          if (sx < 0 || sx > cw || sy < 0 || sy > ch) continue;
+
+          const size = Math.max(0.6, (1 - s.z) * 2.8 * (1 + state.highSparkle * 0.6));
+          const brightness = Math.min(1, (1 - s.z) * 1.25);
+          ctx.fillStyle = `rgba(255, 250, 240, ${brightness.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // --- РЕЖИМ 3: АВРОРА (МИНИМАЛИСТИЧНЫЕ ШЁЛКОВЫЕ ВОЛНЫ) ---
+      function renderAuroraMode(timeSec) {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, ch);
+        bgGrad.addColorStop(0, '#05060a');
+        bgGrad.addColorStop(0.6, '#090d16');
+        bgGrad.addColorStop(1, '#06070a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const ribbons = [
+          { color: [255, 204, 0], yBase: 0.52, amp: 58, freq: 0.0026, speed: 0.9, band: state.subBass },
+          { color: [45, 212, 191], yBase: 0.48, amp: 74, freq: 0.0021, speed: -0.7, band: state.midEnergy },
+          { color: [244, 63, 94], yBase: 0.56, amp: 52, freq: 0.0031, speed: 1.15, band: state.kickImpulse },
+          { color: [129, 140, 248], yBase: 0.44, amp: 66, freq: 0.0018, speed: 0.55, band: state.highSparkle },
+          { color: [52, 211, 153], yBase: 0.59, amp: 44, freq: 0.0028, speed: -0.95, band: state.overallEnergy }
+        ];
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        ribbons.forEach((rb, idx) => {
+          const dynAmp = rb.amp * (0.45 + rb.band * 1.9 + state.kickImpulse * 0.55);
+          const centerY = ch * rb.yBase;
+
+          ctx.beginPath();
+          for (let x = 0; x <= cw + 24; x += 24) {
+            const wave1 = Math.sin(x * rb.freq + timeSec * rb.speed + idx) * dynAmp;
+            const wave2 = Math.cos(x * rb.freq * 1.7 - timeSec * rb.speed * 0.6) * (dynAmp * 0.42);
+            const y = centerY + wave1 + wave2;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+
+          ctx.lineTo(cw, ch);
+          ctx.lineTo(0, ch);
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(0, centerY - dynAmp * 1.4, 0, centerY + dynAmp * 2.4);
+          const aTop = 0.16 + rb.band * 0.24;
+          grad.addColorStop(0, `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, ${aTop.toFixed(3)})`);
+          grad.addColorStop(0.45, `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, ${(aTop * 0.28).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Тонкая светящаяся кромка шёлковой волны
+          ctx.beginPath();
+          for (let x = 0; x <= cw + 18; x += 18) {
+            const wave1 = Math.sin(x * rb.freq + timeSec * rb.speed + idx) * dynAmp;
+            const wave2 = Math.cos(x * rb.freq * 1.7 - timeSec * rb.speed * 0.6) * (dynAmp * 0.42);
+            const y = centerY + wave1 + wave2;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(${rb.color[0]}, ${rb.color[1]}, ${rb.color[2]}, ${(0.28 + rb.band * 0.48).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      // --- МИНИМАЛИСТИЧНЫЙ РЕАКТИВНЫЙ СПЕКТР ПОВЕРХ ПОЛОТНА ---
+      function renderMinimalSpectrum(timeSec) {
+        if (state.spectrumStyle === 'off') return;
+
+        const scenes = getAllScenes();
+        const activeScene = scenes[state.currentSceneIndex] || LIVING_SCENES[0];
+        const [r, g, b] = state.visMode === 'scenes' ? (activeScene.glowColor || [255, 204, 0]) : [255, 204, 0];
+
+        ctx.save();
+        if (state.spectrumStyle === 'horizon') {
+          // Тонкая зеркальная аудио-линия в нижней трети экрана
+          const baseY = ch * 0.78;
+          const spanW = Math.min(cw * 0.72, 920);
+          const startX = (cw - spanW) * 0.5;
+          const points = 72;
+
+          ctx.beginPath();
+          for (let i = 0; i <= points; i++) {
+            const norm = i / points;
+            // Симметричная огибающая (максимум в центре, плавный ноль к краям)
+            const windowBell = Math.sin(norm * Math.PI);
+            const mirrorIdx = Math.floor(Math.abs(norm - 0.5) * 2 * 48);
+            let val = 0;
+            if (freqData && state.audioSource !== 'none') {
+              val = (freqData[mirrorIdx + 2] / 255) * state.sensitivity;
+            } else {
+              val = 0.04 + Math.sin(timeSec * 1.8 + i * 0.25) * 0.025;
+            }
+            const yOffset = val * 56 * windowBell;
+            const x = startX + norm * spanW;
+            const y = baseY - yOffset;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.45 + state.subBass * 0.4).toFixed(3)})`;
+          ctx.lineWidth = 1.8;
+          ctx.shadowColor = `rgba(${r}, ${g}, ${b}, 0.65)`;
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+
+          // Деликатное нижнее отражение
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          for (let i = 0; i <= points; i++) {
+            const norm = i / points;
+            const windowBell = Math.sin(norm * Math.PI);
+            const mirrorIdx = Math.floor(Math.abs(norm - 0.5) * 2 * 48);
+            let val = 0;
+            if (freqData && state.audioSource !== 'none') {
+              val = (freqData[mirrorIdx + 2] / 255) * state.sensitivity;
+            } else {
+              val = 0.04 + Math.sin(timeSec * 1.8 + i * 0.25) * 0.025;
+            }
+            const yOffset = val * 20 * windowBell;
+            const x = startX + norm * spanW;
+            const y = baseY + 3 + yOffset;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(255, 255, 255, 0.14)`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+        } else if (state.spectrumStyle === 'ring') {
+          // Центральное дышащее кольцо «Моей волны»
+          const cx = cw * 0.5;
+          const cy = ch * 0.5;
+          const baseRadius = Math.min(cw, ch) * 0.15 * (1 + state.subBass * 0.18 + state.kickImpulse * 0.14);
+          const segments = 96;
+
+          ctx.beginPath();
+          for (let i = 0; i <= segments; i++) {
+            const angle = (i / segments) * Math.PI * 2 - Math.PI * 0.5;
+            const sym = i <= segments / 2 ? i : segments - i;
+            let val = 0;
+            if (freqData && state.audioSource !== 'none') {
+              val = (freqData[sym + 3] / 255) * state.sensitivity;
+            } else {
+              val = 0.05 + Math.sin(timeSec * 2 + sym * 0.2) * 0.03;
+            }
+            const rOut = baseRadius + val * (Math.min(cw, ch) * 0.09);
+            const x = cx + Math.cos(angle) * rOut;
+            const y = cy + Math.sin(angle) * rOut;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.52 + state.midEnergy * 0.4).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = `rgba(${r}, ${g}, ${b}, 0.75)`;
+          ctx.shadowBlur = 18;
+          ctx.stroke();
+
+          // Внутренний тонкий ореол
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseRadius * 0.92, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // --- ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ (60–120 FPS) ---
+      let lastFrameTime = performance.now();
+      function animateLoop(now) {
+        const dt = Math.min(2.5, (now - lastFrameTime) / 16.666);
+        lastFrameTime = now;
+        const timeSec = now * 0.001;
+
+        updateAudioAnalysis();
+
+        if (state.visMode === 'scenes') {
+          renderLivingScenesMode(timeSec, dt);
+        } else if (state.visMode === 'nebula') {
+          renderNebulaMode(timeSec, dt);
+        } else {
+          renderAuroraMode(timeSec);
+        }
+
+        renderMinimalSpectrum(timeSec);
+        requestAnimationFrame(animateLoop);
+      }
+
+      // =========================================================================
+      // 8. ИНТЕГРАЦИЯ С ЯНДЕКС МУЗЫКОЙ И ДВУСТОРОННИЙ МОСТ (POSTMESSAGE)
+      // =========================================================================
+      function openYandexMusicUrl(url) {
+        window.open(url, 'ym_companion_tab');
+      }
+
+      // Слушаем живые данные о треке, лайке и статусе воспроизведения от мини-скрипта
+      window.addEventListener('message', (event) => {
+        if (!event.data || event.data.source !== 'ym-zen-bridge') return;
+        if (event.data.type === 'YM_STATE' && event.data.payload) {
+          const p = event.data.payload;
+          // Считаем мост активным, если снимок состояния из вкладки Я.Музыки свежий (< 12 сек)
+          if (p.ts && Date.now() - p.ts < 12000) {
+            state.lastBridgeHeartbeat = Date.now();
+            if (!state.bridgeConnected) {
+              state.bridgeConnected = true;
+              updateBridgeStatusUI();
+            }
+
+            const prevTitle = state.ymTrack.title;
+            state.ymTrack = {
+              title: p.title || '',
+              artist: p.artist || '',
+              album: p.album || '',
+              artwork: p.artwork || '',
+              playing: !!p.playing,
+              liked: !!p.liked
+            };
+
+            // Плавная смена живой сцены при переключении на новый трек
+            if (p.title && prevTitle && p.title !== prevTitle && state.autoScene && state.visMode === 'scenes') {
+              switchToSceneByMood(state.detectedMood);
+            }
+
+            updateTrackDisplayUI();
+          }
+        }
+      });
+
+      // Проверка актуальности связи с вкладкой Яндекс Музыки каждые 2.5 секунды
+      setInterval(() => {
+        const alive = state.lastBridgeHeartbeat > 0 && (Date.now() - state.lastBridgeHeartbeat < 10000);
+        if (alive !== state.bridgeConnected) {
+          state.bridgeConnected = alive;
+          updateBridgeStatusUI();
+          updateTrackDisplayUI();
+        }
+      }, 2500);
+
+      function sendTransportCommand(action) {
+        // 1. Если сейчас активен встроенный «Демо-бит» и мост не подключён — управляем Демо-битом!
+        if (state.audioSource === 'demo' && !state.bridgeConnected) {
+          if (action === 'playPause') {
+            toggleDemoPause();
+            return;
+          }
+          if (action === 'next' || action === 'prev') {
+            demoPresetIndex = (demoPresetIndex + (action === 'next' ? 1 : DEMO_PRESETS.length - 1)) % DEMO_PRESETS.length;
+            demoStep = 0;
+            const scenes = getAllScenes();
+            switchToSceneIndex(state.currentSceneIndex + (action === 'next' ? 1 : -1));
+            updateTrackDisplayUI();
+            showToast(`Демо-сцена: ${DEMO_PRESETS[demoPresetIndex].name}`);
+            return;
+          }
+        }
+
+        // 2. Если мост подключён — отправляем мгновенную команду в открытую вкладку Яндекс Музыки
+        if (state.bridgeConnected) {
+          window.postMessage({
+            source: 'ym-zen-page',
+            type: 'YM_CMD',
+            action,
+            ts: Date.now()
+          }, '*');
+
+          // Мгновенный визуальный отклик кнопок
+          if (action === 'like') {
+            state.ymTrack.liked = !state.ymTrack.liked;
+            const likeBtn = document.getElementById('btn-cmd-like');
+            likeBtn.classList.remove('like-pop');
+            void likeBtn.offsetWidth;
+            likeBtn.classList.add('like-pop');
+            updateTrackDisplayUI();
+          } else if (action === 'playPause') {
+            state.ymTrack.playing = !state.ymTrack.playing;
+            updateTrackDisplayUI();
+          } else if (action === 'dislike') {
+            showToast('Трек отмечен «Не нравится» — переключаем волну...');
+          }
+          return;
+        }
+
+        // 3. Если ни мост, ни демо-бит не активны для этой кнопки — подсказываем про мини-скрипт
+        if (action === 'playPause' && state.audioSource === 'none') {
+          startDemoAudio();
+          showToast('Запущен Демо-бит. Чтобы управлять самой Яндекс Музыкой отсюда, подключите мини-скрипт.', {
+            actionText: 'Мини-скрипт',
+            onAction: () => openSetupModal('script')
+          });
+          return;
+        }
+
+        showToast(
+          'Для переключения треков и лайков во вкладке Яндекс Музыки установите необязательный мини-скрипт (займёт 30 секунд).',
+          {
+            actionText: 'Установить скрипт',
+            onAction: () => openSetupModal('script'),
+            tone: 'gold'
+          }
+        );
+      }
+
+      // =========================================================================
+      // 9. СИНХРОНИЗАЦИЯ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА + ДЗЕН АВТОСКРЫТИЕ
+      // =========================================================================
+      const elTitle = document.getElementById('track-title');
+      const elArtist = document.getElementById('track-artist');
+      const elArtwork = document.getElementById('track-artwork');
+      const elEqFallback = document.getElementById('track-eq-fallback');
+      const elMoodPill = document.getElementById('mood-pill');
+      const elIconPlay = document.getElementById('icon-play');
+      const elIconPause = document.getElementById('icon-pause');
+      const elLikeHeart = document.getElementById('icon-like-heart');
+      const elLikeBtn = document.getElementById('btn-cmd-like');
+
+      const elFloatWrap = document.getElementById('zen-floating-meta');
+      const elFloatMood = document.getElementById('zen-float-mood');
+      const elFloatTitle = document.getElementById('zen-float-title');
+      const elFloatArtist = document.getElementById('zen-float-artist');
+
+      function updateMoodBadgeUI() {
+        const label = MOOD_LABELS[state.detectedMood] || 'Спокойствие';
+        elMoodPill.textContent = label;
+        if (state.detectedMood === 'drive') {
+          elMoodPill.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-ymcrimson/20 text-ymcrimson border border-ymcrimson/35';
+        } else if (state.detectedMood === 'groove') {
+          elMoodPill.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-ymgold/15 text-ymgold border border-ymgold/30';
+        } else {
+          elMoodPill.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-emerald-400/15 text-emerald-300 border border-emerald-400/25';
+        }
+      }
+
+      function updateBridgeStatusUI() {
+        const dot = document.getElementById('bridge-dot');
+        const label = document.getElementById('bridge-label');
+        const btn = document.getElementById('btn-bridge-status');
+        if (state.bridgeConnected) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          label.textContent = 'Мост: подключён';
+          btn.classList.add('border-emerald-400/30', 'text-emerald-200');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-white/30';
+          label.textContent = 'Мост: ждёт скрипт';
+          btn.classList.remove('border-emerald-400/30', 'text-emerald-200');
+        }
+      }
+
+      function updateAudioButtonsUI() {
+        const capBtn = document.getElementById('btn-capture-tab');
+        const capTxt = document.getElementById('capture-btn-text');
+        const demoBtn = document.getElementById('btn-demo-audio');
+        const demoTxt = document.getElementById('demo-btn-text');
+
+        if (state.audioSource === 'tab') {
+          capBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-ymgold text-black border border-ymgold transition-all active:scale-95 shadow-[0_0_20px_rgba(255,204,0,0.3)]';
+          capTxt.textContent = 'Звук вкладки • Активен';
+        } else {
+          capBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all active:scale-95';
+          capTxt.textContent = 'Звук вкладки';
+        }
+
+        if (state.audioSource === 'demo' && state.demoPlaying) {
+          demoBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-400/20 border border-emerald-400/40 text-emerald-200 transition-all active:scale-95';
+          demoTxt.textContent = 'Демо-бит • Играет';
+        } else {
+          demoBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/85 transition-all active:scale-95';
+          demoTxt.textContent = 'Демо-бит';
+        }
+      }
+
+      function updateTrackDisplayUI() {
+        const scenes = getAllScenes();
+        const activeScene = scenes[state.currentSceneIndex] || LIVING_SCENES[0];
+        const isAudioFlowing = state.audioSource === 'tab' || (state.audioSource === 'demo' && state.demoPlaying) || (state.bridgeConnected && state.ymTrack.playing);
+
+        // Иконка Play / Pause
+        if (isAudioFlowing) {
+          elIconPlay.classList.add('hidden');
+          elIconPause.classList.remove('hidden');
+          elEqFallback.classList.add('eq-playing');
+        } else {
+          elIconPlay.classList.remove('hidden');
+          elIconPause.classList.add('hidden');
+          elEqFallback.classList.remove('eq-playing');
+        }
+
+        // Состояние сердечка Лайка
+        if (state.ymTrack.liked) {
+          elLikeHeart.setAttribute('fill', '#FF4D6D');
+          elLikeHeart.setAttribute('stroke', '#FF4D6D');
+          elLikeBtn.classList.add('text-ymcrimson');
+        } else {
+          elLikeHeart.setAttribute('fill', 'none');
+          elLikeHeart.setAttribute('stroke', 'currentColor');
+          elLikeBtn.classList.remove('text-ymcrimson');
+        }
+
+        // Тексты трека и обложка
+        if (state.bridgeConnected && state.ymTrack.title) {
+          elTitle.textContent = state.ymTrack.title;
+          elArtist.textContent = state.ymTrack.artist
+            ? `${state.ymTrack.artist} • Сцена: ${activeScene.title}`
+            : `Сцена: ${activeScene.title}`;
+
+          if (state.ymTrack.artwork) {
+            if (elArtwork.getAttribute('src') !== state.ymTrack.artwork) {
+              elArtwork.src = state.ymTrack.artwork;
+            }
+            elArtwork.classList.remove('hidden');
+            elEqFallback.classList.add('hidden');
+          } else {
+            elArtwork.classList.add('hidden');
+            elEqFallback.classList.remove('hidden');
+          }
+
+          elFloatWrap.classList.add('has-active-meta');
+          elFloatMood.textContent = `ЯНДЕКС МУЗЫКА • ${MOOD_LABELS[state.detectedMood].toUpperCase()}`;
+          elFloatTitle.textContent = state.ymTrack.title;
+          elFloatArtist.textContent = state.ymTrack.artist || activeScene.title;
+        } else if (state.audioSource === 'tab') {
+          elArtwork.classList.add('hidden');
+          elEqFallback.classList.remove('hidden');
+          elTitle.textContent = `Живой поток • ${activeScene.title}`;
+          elArtist.textContent = 'Анализ частот вкладки в реальном времени';
+
+          elFloatWrap.classList.add('has-active-meta');
+          elFloatMood.textContent = `АТМОСФЕРА • ${MOOD_LABELS[state.detectedMood].toUpperCase()}`;
+          elFloatTitle.textContent = activeScene.title;
+          elFloatArtist.textContent = 'Живой аудиопоток вкладки';
+        } else if (state.audioSource === 'demo') {
+          elArtwork.classList.add('hidden');
+          elEqFallback.classList.remove('hidden');
+          const preset = DEMO_PRESETS[demoPresetIndex % DEMO_PRESETS.length];
+          elTitle.textContent = preset.name;
+          elArtist.textContent = `Демо-синтезатор • Сцена: ${activeScene.title}`;
+
+          elFloatWrap.classList.add('has-active-meta');
+          elFloatMood.textContent = `ДЕМО-БИТ • ${MOOD_LABELS[state.detectedMood].toUpperCase()}`;
+          elFloatTitle.textContent = preset.name;
+          elFloatArtist.textContent = activeScene.title;
+        } else {
+          elArtwork.classList.add('hidden');
+          elEqFallback.classList.remove('hidden');
+          elTitle.textContent = activeScene.title;
+          elArtist.textContent = 'Подключите звук вкладки Я.Музыки или включите Демо-бит';
+          elFloatWrap.classList.remove('has-active-meta');
+        }
+      }
+
+      // Надёжная обработка ошибки загрузки обложки
+      elArtwork.addEventListener('error', () => {
+        elArtwork.classList.add('hidden');
+        elEqFallback.classList.remove('hidden');
+      });
+
+      // --- ДЗЕН-РЕЖИМ (АВТОСКРЫТИЕ ИНТЕРФЕЙСА ЧЕРЕЗ 3.5 СЕК БЕЗДЕЙСТВИЯ МЫШИ) ---
+      let idleTimer = null;
+      const setupModal = document.getElementById('setup-modal');
+      const searchInput = document.getElementById('ym-search-input');
+
+      function resetZenIdleTimer() {
+        document.body.classList.remove('zen-idle');
+        if (idleTimer) clearTimeout(idleTimer);
+        if (state.uiPinned) return;
+
+        idleTimer = setTimeout(() => {
+          const isModalOpen = !setupModal.classList.contains('hidden');
+          const isInputFocused = document.activeElement === searchInput;
+          if (!isModalOpen && !isInputFocused && !state.uiPinned) {
+            document.body.classList.add('zen-idle');
+          }
+        }, 3500);
+      }
+
+      ['mousemove', 'mousedown', 'touchstart', 'keydown', 'wheel'].forEach(evt => {
+        window.addEventListener(evt, resetZenIdleTimer, { passive: true });
+      });
+      resetZenIdleTimer();
+
+      function hideQuickstartCard() {
+        const card = document.getElementById('quickstart-card');
+        if (card) card.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 10. ПРИВЯЗКА ВСЕХ КНОПОК, МОДАЛЬНОГО ОКНА, СКАЧИВАНИЯ И ГОРЯЧИХ КЛАВИШ
+      // =========================================================================
+
+      // Ссылки навигации в Яндекс Музыку
+      document.querySelectorAll('.ym-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const url = btn.getAttribute('data-ym-nav');
+          if (url) openYandexMusicUrl(url);
+        });
+      });
+
+      // Поиск в Яндекс Музыке
+      document.getElementById('ym-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = searchInput.value.trim();
+        if (!q) {
+          openYandexMusicUrl('https://music.yandex.ru/search');
+          return;
+        }
+        openYandexMusicUrl('https://music.yandex.ru/search?text=' + encodeURIComponent(q));
+        searchInput.blur();
+      });
+
+      // Кнопки звука и быстрого старта
+      document.getElementById('btn-capture-tab').addEventListener('click', startTabAudioCapture);
+      document.getElementById('card-btn-capture').addEventListener('click', startTabAudioCapture);
+      document.getElementById('btn-demo-audio').addEventListener('click', startDemoAudio);
+      document.getElementById('card-btn-demo').addEventListener('click', startDemoAudio);
+      document.getElementById('btn-close-quickstart').addEventListener('click', hideQuickstartCard);
+      document.getElementById('card-btn-ym').addEventListener('click', () => openYandexMusicUrl('https://music.yandex.ru/home'));
+
+      // Транспортные кнопки и лайки
+      document.getElementById('btn-cmd-play').addEventListener('click', () => sendTransportCommand('playPause'));
+      document.getElementById('btn-cmd-next').addEventListener('click', () => sendTransportCommand('next'));
+      document.getElementById('btn-cmd-prev').addEventListener('click', () => sendTransportCommand('prev'));
+      document.getElementById('btn-cmd-like').addEventListener('click', () => sendTransportCommand('like'));
+      document.getElementById('btn-cmd-dislike').addEventListener('click', () => sendTransportCommand('dislike'));
+
+      // Переключатель 3 режимов визуализации
+      const visModeButtons = document.querySelectorAll('.vis-mode-btn');
+      function setVisualMode(mode) {
+        state.visMode = mode;
+        visModeButtons.forEach(b => {
+          if (b.getAttribute('data-vis-mode') === mode) {
+            b.className = 'vis-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white/15 text-white transition-all';
+          } else {
+            b.className = 'vis-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-white/60 hover:text-white transition-all';
+          }
+        });
+      }
+      visModeButtons.forEach(btn => {
+        btn.addEventListener('click', () => setVisualMode(btn.getAttribute('data-vis-mode')));
+      });
+
+      // Автоподбор под музыку
+      const btnAutoScene = document.getElementById('btn-auto-scene');
+      btnAutoScene.addEventListener('click', () => {
+        state.autoScene = !state.autoScene;
+        if (state.autoScene) {
+          btnAutoScene.className = 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-ymgold/15 text-ymgold border border-ymgold/30 hover:bg-ymgold/25 transition-all';
+          showToast('Автоподбор живых сцен под характер музыки включён.');
+        } else {
+          btnAutoScene.className = 'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/[0.05] text-white/55 border border-white/10 hover:text-white transition-all';
+          showToast('Автоподбор выключен — текущая сцена зафиксирована.');
+        }
+      });
+
+      // Сменить сцену вручную
+      document.getElementById('btn-next-scene').addEventListener('click', () => {
+        if (state.visMode !== 'scenes') setVisualMode('scenes');
+        switchToSceneIndex(state.currentSceneIndex + 1);
+      });
+
+      // Загрузка своего локального фото для оживления
+      document.getElementById('input-custom-photo').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        files.forEach((file, idx) => {
+          const blobUrl = URL.createObjectURL(file);
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || `Своё фото ${idx + 1}`;
+          const customScene = {
+            id: 'custom-' + Date.now() + '-' + idx,
+            title: cleanName,
+            mood: 'groove',
+            url: blobUrl,
+            isLocalBlob: true,
+            skyColors: ['#07090e', '#161b29', '#293042'],
+            glowColor: [255, 204, 0],
+            horizonY: 0.56,
+            particleType: 'fireflies'
+          };
+          preloadSceneImage(customScene);
+          state.customScenes.unshift(customScene);
+        });
+
+        setVisualMode('scenes');
+        switchToSceneIndex(0);
+        showToast('Ваше фото оживлено аудио-движком! Файл обрабатывается строго локально в браузере.', { tone: 'gold' });
+        e.target.value = '';
+      });
+
+      // Переключение стиля спектра
+      const spectrumOrder = ['horizon', 'ring', 'off'];
+      const spectrumNames = {
+        horizon: 'Спектр: Линия горизонта',
+        ring: 'Спектр: Кольцо волны',
+        off: 'Спектр скрыт (Чистое полотно)'
+      };
+      document.getElementById('btn-spectrum-style').addEventListener('click', () => {
+        const nextIdx = (spectrumOrder.indexOf(state.spectrumStyle) + 1) % spectrumOrder.length;
+        state.spectrumStyle = spectrumOrder[nextIdx];
+        showToast(spectrumNames[state.spectrumStyle], { duration: 2400 });
+      });
+
+      // Ползунок чувствительности
+      document.getElementById('slider-sensitivity').addEventListener('input', (e) => {
+        state.sensitivity = parseFloat(e.target.value) || 1.15;
+      });
+
+      // Закрепить интерфейс (Pin UI)
+      const btnPinUi = document.getElementById('btn-pin-ui');
+      btnPinUi.addEventListener('click', () => {
+        state.uiPinned = !state.uiPinned;
+        if (state.uiPinned) {
+          btnPinUi.className = 'w-8 h-8 rounded-xl flex items-center justify-center bg-ymgold/20 border border-ymgold/40 text-ymgold transition-all';
+          document.body.classList.remove('zen-idle');
+          showToast('Интерфейс закреплён и не будет скрываться.', { duration: 2600 });
+        } else {
+          btnPinUi.className = 'w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/60 hover:text-white transition-all';
+          resetZenIdleTimer();
+          showToast('Дзен-режим активен: панели плавно скроются через 3.5 сек покоя мыши.', { duration: 2800 });
+        }
+      });
+
+      // Полноэкранный режим
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            showToast('Полноэкранный режим ограничен окном предпросмотра — скачайте index.html для полного экрана.');
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      // Модальное окно настройки мини-скрипта и скачивания сайта
+      function openSetupModal(tabName = 'script') {
+        setupModal.classList.remove('hidden');
+        switchModalTab(tabName);
+        resetZenIdleTimer();
+      }
+      function closeSetupModal() {
+        setupModal.classList.add('hidden');
+        resetZenIdleTimer();
+      }
+
+      function switchModalTab(tabName) {
+        const scriptPane = document.getElementById('tab-content-script');
+        const hostPane = document.getElementById('tab-content-hosting');
+        document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-modal-tab') === tabName;
+          btn.className = active
+            ? 'modal-tab-btn pb-3 px-2 text-xs sm:text-sm font-medium border-b-2 border-ymgold text-ymgold transition-all'
+            : 'modal-tab-btn pb-3 px-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-white/55 hover:text-white transition-all';
+        });
+        if (tabName === 'hosting') {
+          scriptPane.classList.add('hidden');
+          hostPane.classList.remove('hidden');
+        } else {
+          hostPane.classList.add('hidden');
+          scriptPane.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('btn-open-modal').addEventListener('click', () => openSetupModal('script'));
+      document.getElementById('btn-bridge-status').addEventListener('click', () => openSetupModal('script'));
+      document.getElementById('card-btn-script').addEventListener('click', () => openSetupModal('script'));
+      document.getElementById('btn-close-modal').addEventListener('click', closeSetupModal);
+      setupModal.addEventListener('click', (e) => {
+        if (e.target === setupModal) closeSetupModal();
+      });
+      document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchModalTab(btn.getAttribute('data-modal-tab')));
+      });
+
+      // Копирование мини-скрипта в буфер обмена (надёжно работает и в iframe через execCommand)
+      document.getElementById('btn-copy-userscript').addEventListener('click', () => {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = USERSCRIPT_SOURCE;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.focus();
+        tempArea.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempArea);
+
+        const label = document.getElementById('copy-script-label');
+        if (copied) {
+          label.textContent = 'Скопировано в буфер ✓';
+          showToast('Мини-скрипт скопирован! Вставьте его в Tampermonkey и обновите вкладку Яндекс Музыки.', { tone: 'gold' });
+          setTimeout(() => { label.textContent = 'Скопировать мини-скрипт'; }, 3000);
+        } else {
+          showToast('Выделите код в блоке ниже и нажмите Ctrl+C.');
+        }
+      });
+
+      // Скачивание готового автономного файла index.html для хостинга или локального запуска
+      document.getElementById('btn-download-site').addEventListener('click', () => {
+        const blob = new Blob([PRISTINE_HTML_SNAPSHOT], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Файл index.html скачан! Откройте его в браузере или загрузите на GitHub Pages / Cloudflare Pages.', { tone: 'gold' });
+      });
+
+      // Горячие клавиши управления плеером и сценами
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const code = e.code;
+        if (code === 'Space' || code === 'KeyK') {
+          e.preventDefault();
+          sendTransportCommand('playPause');
+        } else if (code === 'KeyN' || code === 'ArrowRight') {
+          sendTransportCommand('next');
+        } else if (code === 'KeyP' || code === 'ArrowLeft') {
+          sendTransportCommand('prev');
+        } else if (code === 'KeyF') {
+          sendTransportCommand('like');
+        } else if (code === 'KeyD') {
+          sendTransportCommand('dislike');
+        } else if (code === 'KeyS') {
+          if (state.visMode !== 'scenes') setVisualMode('scenes');
+          switchToSceneIndex(state.currentSceneIndex + 1);
+        } else if (code === 'Escape' && !setupModal.classList.contains('hidden')) {
+          closeSetupModal();
+        }
+      });
+
+      // Свайп влево/вправо на сенсорных экранах для смены живой сцены
+      let touchStartX = null;
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 65 && state.visMode === 'scenes') {
+          switchToSceneIndex(state.currentSceneIndex + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      // Инициализация стартового состояния и запуск цикла на window.onload
+      updateMoodBadgeUI();
+      updateBridgeStatusUI();
+      updateAudioButtonsUI();
+      updateTrackDisplayUI();
+
+      window.onload = function () {
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script></body></html>
